@@ -1,17 +1,17 @@
 [
   {
     "weight_diff_kg": 0,
-    "n": 84914,
+    "n": 84938,
     "win_rate": 11.0
   },
   {
     "weight_diff_kg": 5,
-    "n": 3652,
+    "n": 3654,
     "win_rate": 11.4
   },
   {
     "weight_diff_kg": 10,
-    "n": 47771,
+    "n": 47800,
     "win_rate": 10.9
   },
   {
@@ -21,17 +21,17 @@
   },
   {
     "weight_diff_kg": 20,
-    "n": 108076,
+    "n": 108090,
     "win_rate": 11.2
   },
   {
     "weight_diff_kg": 25,
-    "n": 5015,
-    "win_rate": 12.9
+    "n": 5019,
+    "win_rate": 13.0
   },
   {
     "weight_diff_kg": 30,
-    "n": 48458,
+    "n": 48496,
     "win_rate": 10.4
   },
   {
@@ -41,7 +41,7 @@
   },
   {
     "weight_diff_kg": 40,
-    "n": 6952,
+    "n": 6955,
     "win_rate": 9.7
   },
   {
@@ -51,8 +51,8 @@
   },
   {
     "weight_diff_kg": 50,
-    "n": 802,
-    "win_rate": 11.0
+    "n": 805,
+    "win_rate": 11.1
   },
   {
     "weight_diff_kg": 60,
