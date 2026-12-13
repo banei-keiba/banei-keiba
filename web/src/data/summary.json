@@ -1,10 +1,10 @@
 {
-  "n_races": 34141,
-  "n_runs": 314138,
+  "n_races": 34153,
+  "n_runs": 314254,
   "n_horses": 5527,
   "n_jockeys": 54,
   "n_trainers": 47,
   "period_start": "2007-04-27",
-  "period_end": "2026-12-06",
-  "generated_at": "2026-12-12T08:42:41+00:00"
+  "period_end": "2026-12-12",
+  "generated_at": "2026-12-13T06:51:13+00:00"
 }
