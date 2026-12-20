@@ -1,62 +1,62 @@
 [
   {
     "popularity": 1,
-    "n": 34236,
+    "n": 34248,
     "win_rate": 35.3,
     "roi": 79.1
   },
   {
     "popularity": 2,
-    "n": 34281,
+    "n": 34293,
     "win_rate": 20.0,
     "roi": 78.6
   },
   {
     "popularity": 3,
-    "n": 34234,
+    "n": 34246,
     "win_rate": 14.1,
     "roi": 77.0
   },
   {
     "popularity": 4,
-    "n": 34293,
+    "n": 34305,
     "win_rate": 9.9,
     "roi": 74.5
   },
   {
     "popularity": 5,
-    "n": 34264,
+    "n": 34276,
     "win_rate": 7.5,
     "roi": 76.5
   },
   {
     "popularity": 6,
-    "n": 34281,
+    "n": 34293,
     "win_rate": 5.2,
     "roi": 73.4
   },
   {
     "popularity": 7,
-    "n": 33897,
+    "n": 33909,
     "win_rate": 3.7,
     "roi": 71.3
   },
   {
     "popularity": 8,
-    "n": 32312,
+    "n": 32324,
     "win_rate": 2.4,
     "roi": 62.4
   },
   {
     "popularity": 9,
-    "n": 26209,
+    "n": 26221,
     "win_rate": 1.8,
     "roi": 63.1
   },
   {
     "popularity": 10,
-    "n": 13703,
+    "n": 13711,
     "win_rate": 1.2,
-    "roi": 60.1
+    "roi": 60.0
   }
 ]
