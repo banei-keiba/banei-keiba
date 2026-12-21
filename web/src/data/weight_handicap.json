@@ -1,17 +1,17 @@
 [
   {
     "weight_diff_kg": 0,
-    "n": 85100,
+    "n": 85129,
     "win_rate": 11.0
   },
   {
     "weight_diff_kg": 5,
-    "n": 3670,
+    "n": 3671,
     "win_rate": 11.4
   },
   {
     "weight_diff_kg": 10,
-    "n": 48024,
+    "n": 48043,
     "win_rate": 10.9
   },
   {
@@ -21,7 +21,7 @@
   },
   {
     "weight_diff_kg": 20,
-    "n": 108244,
+    "n": 108283,
     "win_rate": 11.2
   },
   {
@@ -31,7 +31,7 @@
   },
   {
     "weight_diff_kg": 30,
-    "n": 48703,
+    "n": 48728,
     "win_rate": 10.4
   },
   {
