@@ -9,7 +9,6 @@
 - 1 レースの出走頭数は 4〜10 頭（余裕をみて 1〜20 を許容）
 - 1 開催日のレース数は 3〜12（中止で 0 の日も 6 日ある）
 - **同着があるため着順の重複は異常ではない**（1着が複数のレースが 37 存在する）
-- **取消・除外馬は win_odds が NULL**（617 行）。異常なのはレース内の全馬が NULL の場合だけ
 - 開催日の間隔は最大 34 日（長期休催）
 
 ml エクストラに依存しない（日次スクレイプのジョブから呼ぶため）。
@@ -18,7 +17,7 @@ ml エクストラに依存しない（日次スクレイプのジョブから�
 import sqlite3
 from pathlib import Path
 
-from banei.config import ODDS_DB, RACES_DB
+from banei.config import RACES_DB
 
 # (説明, 違反行を返す SQL)。1 行でも返れば異常。
 ERROR_CHECKS: list[tuple[str, str]] = [
@@ -65,46 +64,6 @@ ERROR_CHECKS: list[tuple[str, str]] = [
      "SELECT race_date, n_races FROM scraped_days WHERE n_races<0 OR n_races>15"),
 ]
 
-# odds.db が ATTACH されている場合のみ実行する
-ODDS_ERROR_CHECKS: list[tuple[str, str]] = [
-    ("レース内の全馬で単勝オッズが欠損している（取消・除外だけなら正常）",
-     """SELECT race_date, race_no FROM o.odds
-        GROUP BY 1,2
-        HAVING SUM(CASE WHEN win_odds IS NULL OR win_odds<=0 THEN 1 ELSE 0 END)=COUNT(*)"""),
-    ("複勝オッズの下限が上限を上回っている",
-     """SELECT race_date, race_no, horse_no FROM o.odds
-        WHERE place_min IS NOT NULL AND place_max IS NOT NULL AND place_min>place_max"""),
-    # 票が入らなかった組番はオッズが付かず NULL になる（実データで確認済み）。
-    # 異常なのは負の値と、レース内の全組番が NULL のとき（パース失敗の兆候）。
-    ("組み合わせオッズが負の値",
-     "SELECT race_date, race_no, bet_type, combination FROM o.combo_odds WHERE odds < 0"),
-    ("券種内の全組番でオッズが欠損している",
-     """SELECT race_date, race_no, bet_type FROM o.combo_odds
-        GROUP BY 1,2,3 HAVING SUM(CASE WHEN odds IS NULL THEN 1 ELSE 0 END)=COUNT(*)"""),
-    # マトリクスの列ずれはオッズの値が別の組番に入るだけで、他の検査では見つからない。
-    # 払戻 = オッズ × 100 で照合する。ワイドは払戻がオッズ範囲の内側に来ることが多い。
-    # 除外するもの（いずれも実データで確認済み）:
-    #   - 取得していない券種（combo_meta が無い。バックフィル中）
-    #   - 1〜3 着に同着があるレース。払戻が複数組番に分割され、オッズと一致しない
-    #   - 100 円未満の払戻。的中票が無いときの特払い（70 円・組番は空）
-    ("組み合わせオッズが払戻と一致しない（同着レースを除く）",
-     """SELECT p.race_date, p.race_no, p.bet_type, p.combination, p.amount, c.odds, c.odds_max
-        FROM payouts p
-        JOIN o.combo_meta m
-          ON m.race_date=p.race_date AND m.race_no=p.race_no AND m.bet_type=p.bet_type
-        LEFT JOIN o.combo_odds c
-          ON c.race_date=p.race_date AND c.race_no=p.race_no
-         AND c.bet_type=p.bet_type AND c.combination=p.combination
-        WHERE p.amount >= 100
-          AND NOT EXISTS (SELECT 1 FROM results s
-                          WHERE s.race_date=p.race_date AND s.race_no=p.race_no
-                            AND s.finish BETWEEN 1 AND 3
-                          GROUP BY s.finish HAVING COUNT(*) > 1)
-          AND (c.odds IS NULL
-               OR p.amount < ROUND(c.odds * 100)
-               OR p.amount > ROUND(COALESCE(c.odds_max, c.odds) * 100))"""),
-]
-
 # (説明, 値を返す SQL, 異常と判定する条件)
 WARNING_CHECKS: list[tuple[str, str]] = [
     ("直近の開催日でレースが 1 件も保存されていない（中止なら正常）",
@@ -121,20 +80,11 @@ def _violations(con: sqlite3.Connection, sql: str, limit: int = 5):
     return len(rows), rows[:limit]
 
 
-def run(
-    races_db_path: Path | str = RACES_DB,
-    odds_db_path: Path | str | None = ODDS_DB,
-    verbose: bool = True,
-) -> int:
+def run(races_db_path: Path | str = RACES_DB, verbose: bool = True) -> int:
     """検証を実行し、異常があれば 1 を返す。"""
     con = sqlite3.connect(f"file:{Path(races_db_path)}?mode=ro", uri=True)
-    checks = list(ERROR_CHECKS)
-    if odds_db_path and Path(odds_db_path).exists():
-        con.execute("ATTACH ? AS o", (f"file:{Path(odds_db_path)}?mode=ro",))
-        checks += ODDS_ERROR_CHECKS
-
     errors = 0
-    for label, sql in checks:
+    for label, sql in ERROR_CHECKS:
         n, sample = _violations(con, sql)
         if n:
             errors += 1

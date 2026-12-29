@@ -41,4 +41,3 @@ jobs:
           enable-cache: true
       - run: uv sync
       - run: uv run banei scrape --help
-      - run: uv run banei odds --help

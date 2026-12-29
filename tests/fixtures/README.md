@@ -1,7 +1,7 @@
 # テストフィクスチャ
 
-実サイトの HTML をそのまま置いていない。構造（テーブルの列構成・セルの表記形式・
-rowspan による省略など）だけを忠実に再現した**合成 HTML** を置いている。
+実サイトの HTML をそのまま置いていない。構造（テーブルの列構成・セルの表記形式
+など）だけを忠実に再現した**合成 HTML** を置いている。
 
 ## なぜ実 HTML を置かないか
 
@@ -28,6 +28,3 @@ HTML 構造が変わったことは検知できない（保存した HTML はい
 |---|---|---|
 | `result_page.html` | `parse_result_page` | 減量マーク付き騎手、馬体重の増減（正/負）、同枠2頭目、中止馬、払戻の4セル行と3セル行 |
 | `result_page_unfinished.html` | `parse_result_page` | 全馬に着順なし（未確定・中止）→ `None` を返す |
-| `odds_page.html` | `parse_odds_page` | 同枠2頭目で枠番セルが rowspan により省略される行 |
-| `combo_matrix.html` | `parse_matrix` | 単一オッズとレンジ（ワイド）の混在 |
-| `sanrentan_page.html` | `parse_sanrentan_page` | `&nbsp;` を含む組番表記 |

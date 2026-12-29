@@ -5,8 +5,6 @@ HTML 全体のゴールデンテスト（fixtures 使用）は Phase 1 で追加
 
 import pytest
 
-from banei.ingest.combo_odds import norm_combo
-from banei.ingest.odds import parse_float
 from banei.ingest.results import month_range, parse_int, parse_time
 
 
@@ -36,29 +34,6 @@ class TestParseTime:
 
     def test_invalid(self):
         assert parse_time("取消") is None
-
-
-class TestParseFloat:
-    def test_decimal(self):
-        assert parse_float("12.3") == pytest.approx(12.3)
-
-    def test_comma(self):
-        assert parse_float("1,024.5") == pytest.approx(1024.5)
-
-    def test_invalid(self):
-        assert parse_float("---") is None
-
-
-class TestNormCombo:
-    def test_ordered_keeps_order(self):
-        assert norm_combo(["8", "2"], ordered=True) == "8-2"
-
-    def test_unordered_sorts_numerically(self):
-        assert norm_combo(["8", "2"], ordered=False) == "2-8"
-
-    def test_unordered_triple_not_lexicographic(self):
-        # 文字列ソートだと "10" < "2" になってしまうため数値順であることを確認する
-        assert norm_combo(["10", "2", "4"], ordered=False) == "2-4-10"
 
 
 class TestMonthRange:

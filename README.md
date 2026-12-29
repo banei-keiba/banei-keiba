@@ -2,7 +2,7 @@
 
 ばんえい競馬（帯広）のデータ収集・分析。
 
-レース結果とオッズを収集して SQLite に蓄積し、LightGBM で勝率モデルを学習して
+レース結果を収集して SQLite に蓄積し、LightGBM で勝率モデルを学習して
 バックテストする。将来的にはここで得られた集計・分析結果を Web サイトとして公開する。
 
 技術方針とロードマップは [docs/architecture.md](docs/architecture.md) を参照。
@@ -36,25 +36,14 @@ uv sync
 # レース結果を収集（keiba.go.jp）
 uv run banei scrape --start 2024-01 --end 2024-12
 
-# 単勝・複勝の確定オッズを収集（オッズパーク）
-uv run banei odds --since 2026-07-01   # 期間を絞る
-uv run banei odds --limit 3000         # 1回の取得件数を絞る（バックフィル用）
-
-# 組み合わせ券種の確定オッズ（三連単は重いので期間を絞る）
-uv run banei combo-odds --types umatan,umaren,wide,sanrenpuku
-uv run banei combo-odds --types sanrentan --since 2020-04-01
-
 # 払戻金ベースの戦略バックテスト
 uv run banei backtest
-
-# 実オッズを使った EV バックテスト
-uv run banei backtest-ev
 
 # 収集したデータを検証（異常があれば非ゼロ終了）
 uv run banei validate
 ```
 
-いずれの収集コマンドも 1 リクエスト/秒で、取得済みのレースはスキップする。
+収集は 1 リクエスト/秒で、取得済みの開催日はスキップする。
 中断してもそのまま再実行すれば続きから取得できる。
 
 ## データ
@@ -65,16 +54,11 @@ uv run banei validate
 | | `results` | 着順（馬名・性齢・積載重量・騎手・調教師・馬体重・タイム・人気） |
 | | `payouts` | 払戻金（単勝〜三連単、100円あたり） |
 | | `scraped_days` | 取得済み開催日の管理 |
-| `odds.db` | `odds` | 単勝・複勝の確定オッズ |
-| | `combo_odds` | 馬単・馬複・ワイド・三連複・三連単の確定オッズ |
 
 主キーは `(race_date, race_no [, horse_no])`。着順が付かない馬は `finish` が NULL で
 `status` に理由（取消・除外・中止・失格）が入る。
 
-レース結果とオッズを別ファイルに分けているのは、収集を並行実行してもロック競合しない
-ようにするため。分析時は `ATTACH 'odds.db' AS o` で結合する。
-
-確定オッズは払戻金（÷100）との照合で完全一致を検証済み。
+オッズは収集していない（理由は [CLAUDE.md](CLAUDE.md) の「オッズは持たない」）。
 
 ## バックアップ
 
@@ -88,8 +72,8 @@ uv run banei validate
 通してから gzip して上げる。92MB → 22MB。復元は:
 
 ```bash
-gh release download latest --repo banei-keiba/banei-db-backup --dir data
-gunzip data/banei.db.gz data/odds.db.gz
+gh release download latest --repo banei-keiba/banei-db-backup --dir data --pattern banei.db.gz
+gunzip data/banei.db.gz
 ```
 
 詳細は [docs/architecture.md](docs/architecture.md) の Phase 0 を参照。
@@ -99,20 +83,10 @@ gunzip data/banei.db.gz data/odds.db.gz
 `.github/workflows/daily.yml` が毎日 JST 02:00 に実行する。
 
 ```
-バックアップから DB を復元 → scrape → odds → validate → バックアップ
+バックアップから DB を復元 → scrape → validate → バックアップ
 ```
 
 検証を通ったデータだけが書き戻される。
-
-過去オッズのバックフィルは**手元から**行う。オッズパークには送信元ごとの累積クォータが
-あり、GitHub Actions の IP（全ユーザー共有）では枠が小さくて完走できないため。
-
-```bash
-./scripts/backfill-local.sh 2000 1.0
-```
-
-一度に欲張らず、実行の合間を空けること。連続して失敗した場合はスクレイパーが
-自分で中断し、そこまでの成果を保存して終了する。
 
 動作には `BACKUP_TOKEN` シークレットが必要（バックアップ用の非公開リポジトリへの
 Contents: Read and write 権限）。詳細は [docs/architecture.md](docs/architecture.md) の Phase 1 を参照。
@@ -127,5 +101,4 @@ uv run pytest
 ## 注意
 
 - スクレイピングは 1 リクエスト/秒を守り、User-Agent に本リポジトリの URL を含めている
-- 予想・バックテストの結果は的中を保証するものではない。バックテストは確定オッズで
-  購入できたという仮定に基づいており（スリッページ未考慮）、実際の成績より楽観的になる
+- バックテストの結果は的中を保証するものではない

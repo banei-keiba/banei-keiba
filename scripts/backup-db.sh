@@ -21,7 +21,7 @@ set -euo pipefail
 
 REPO="${BANEI_BACKUP_REPO:-banei-keiba/banei-db-backup}"
 DATA_DIR="${BANEI_DATA_DIR:-data}"
-DBS=(banei.db odds.db)
+DBS=(banei.db)
 
 DRY_RUN=0
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
@@ -43,7 +43,7 @@ ensure_release() {
   if ! gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
     gh release create "$tag" --repo "$REPO" \
       --title "$tag" \
-      --notes "banei.db / odds.db のスナップショット（scripts/backup-db.sh が生成）" \
+      --notes "banei.db のスナップショット（scripts/backup-db.sh が生成）" \
       >/dev/null
   fi
 }

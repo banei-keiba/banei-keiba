@@ -10,7 +10,6 @@ from pathlib import Path
 
 DATA_DIR = Path(os.environ.get("BANEI_DATA_DIR", "data"))
 RACES_DB = DATA_DIR / "banei.db"
-ODDS_DB = DATA_DIR / "odds.db"
 
 # 公開プロジェクトなので連絡先（リポジトリ URL）を含める
 USER_AGENT = os.environ.get(

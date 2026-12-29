@@ -1,8 +1,4 @@
-"""SQLite のスキーマと接続ヘルパー。
-
-レース結果（banei.db）とオッズ（odds.db）を別ファイルに分けているのは、
-収集を並行実行してもロック競合しないようにするため。分析時は ATTACH で結合する。
-"""
+"""SQLite のスキーマと接続ヘルパー。"""
 
 import sqlite3
 from pathlib import Path
@@ -57,43 +53,6 @@ CREATE TABLE IF NOT EXISTS scraped_days (
 );
 """
 
-ODDS_SCHEMA = """
-CREATE TABLE IF NOT EXISTS odds (
-  race_date  TEXT NOT NULL,
-  race_no    INTEGER NOT NULL,
-  horse_no   INTEGER NOT NULL,
-  horse_name TEXT,
-  win_odds   REAL,               -- 単勝確定オッズ
-  place_min  REAL,               -- 複勝レンジ下限
-  place_max  REAL,
-  PRIMARY KEY (race_date, race_no, horse_no)
-);
-CREATE TABLE IF NOT EXISTS odds_meta (
-  race_date  TEXT NOT NULL,
-  race_no    INTEGER NOT NULL,
-  n_horses   INTEGER,
-  scraped_at TEXT,
-  PRIMARY KEY (race_date, race_no)
-);
-CREATE TABLE IF NOT EXISTS combo_odds (
-  race_date  TEXT NOT NULL,
-  race_no    INTEGER NOT NULL,
-  bet_type   TEXT NOT NULL,
-  combination TEXT NOT NULL,
-  odds       REAL,               -- ワイドはレンジ下限
-  odds_max   REAL,               -- ワイドのみ
-  PRIMARY KEY (race_date, race_no, bet_type, combination)
-);
-CREATE TABLE IF NOT EXISTS combo_meta (
-  race_date  TEXT NOT NULL,
-  race_no    INTEGER NOT NULL,
-  bet_type   TEXT NOT NULL,
-  n_combos   INTEGER,
-  scraped_at TEXT,
-  PRIMARY KEY (race_date, race_no, bet_type)
-);
-"""
-
 
 def connect(path: Path | str, schema: str | None = None) -> sqlite3.Connection:
     """書き込み用に接続する。schema を渡すと未作成のテーブルを作る。"""
@@ -103,8 +62,3 @@ def connect(path: Path | str, schema: str | None = None) -> sqlite3.Connection:
     if schema:
         con.executescript(schema)
     return con
-
-
-def connect_readonly(path: Path | str) -> sqlite3.Connection:
-    """読み取り専用で接続する。収集中の DB を参照するときに使う。"""
-    return sqlite3.connect(f"file:{Path(path)}?mode=ro", uri=True, timeout=60)
