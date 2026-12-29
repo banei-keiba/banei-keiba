@@ -1,4 +1,4 @@
-# スクレイピングした生データは公開しない（docs/architecture.md §3.4）
+# 収集した生データは公開しない（docs/architecture.md §3.4）
 # 先頭の / が無いと web/src/data/ など下層の data ディレクトリにもマッチしてしまう
 /data/
 

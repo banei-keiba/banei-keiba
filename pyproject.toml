@@ -6,11 +6,10 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "requests>=2.32",
-    "beautifulsoup4>=4.12",
 ]
 
 [project.optional-dependencies]
-# 収集だけなら不要な重い依存。CI の日次スクレイプは ml を入れずに回す。
+# 収集だけなら不要な重い依存。CI の日次収集は ml を入れずに回す。
 ml = [
     "numpy>=1.26",
     "pandas>=2.2",

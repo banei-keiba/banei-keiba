@@ -11,14 +11,14 @@ CREATE TABLE IF NOT EXISTS races (
   distance_m INTEGER,
   weather    TEXT,
   moisture   REAL,                   -- 馬場水分
-  conditions TEXT,                   -- 条件行の生テキスト
+  conditions TEXT,                   -- 条件（2026-12-28 以前は条件行の生テキスト）
   PRIMARY KEY (race_date, race_no)
 );
 CREATE TABLE IF NOT EXISTS results (
   race_date  TEXT NOT NULL,
   race_no    INTEGER NOT NULL,
   horse_no   INTEGER NOT NULL,
-  horse_id   TEXT,                   -- keiba.go.jp の k_lineageLoginCode
+  horse_id   TEXT,                   -- 公式 CSV に無いので 2026-12-29 以降は NULL。使っていない
   bracket    INTEGER,
   finish     INTEGER,                -- 着順（数値でない場合は NULL）
   status     TEXT,                   -- 着順欄の生テキスト（取消・中止など）

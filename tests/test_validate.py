@@ -96,3 +96,10 @@ class TestAcceptsLegitimatePatterns:
         # 中止で n_races=0 の開催日は 6 日実在する
         corrupt(races, "INSERT INTO scraped_days VALUES ('2026-08-04',0,'2026-08-05T00:00:00')")
         assert validate.run(races, verbose=False) == 0
+
+    def test_two_empty_days_in_a_row_stop_until_results_arrive(self, races):
+        """中止が 2 開催日続いたことは無い。続いたら結果を取れていない疑いとして止める。"""
+        corrupt(races, "INSERT INTO scraped_days VALUES ('2026-08-04',0,''), ('2026-08-05',0,'')")
+        assert validate.run(races, verbose=False) == 1
+        corrupt(races, "INSERT INTO scraped_days VALUES ('2026-08-08',12,'')")
+        assert validate.run(races, verbose=False) == 0

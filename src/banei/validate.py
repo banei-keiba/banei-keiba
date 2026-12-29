@@ -1,7 +1,7 @@
 """収集したデータの検証。
 
 日次収集の直後に走らせ、異常があれば非ゼロ終了してワークフローを失敗させる。
-相手サイトの HTML 構造が変わってパーサが壊れた場合、ここで止まる。
+CSV の形が変わって取り込みが壊れた場合、ここで止まる（列名の違いは取り込み自体が止まる）。
 
 閾値と不変条件は 2007-04〜2026-08 の実データ（33,493 レース / 307,849 行）から
 導出している。推測ではないので、正常なデータで誤検知しない:
@@ -10,8 +10,9 @@
 - 1 開催日のレース数は 3〜12（中止で 0 の日も 6 日ある）
 - **同着があるため着順の重複は異常ではない**（1着が複数のレースが 37 存在する）
 - 開催日の間隔は最大 34 日（長期休催）
+- 0 レースの日が 2 開催日続いたことは無い（2026-12 時点）
 
-ml エクストラに依存しない（日次スクレイプのジョブから呼ぶため）。
+ml エクストラに依存しない（日次収集のジョブから呼ぶため）。
 """
 
 import sqlite3
@@ -62,6 +63,13 @@ ERROR_CHECKS: list[tuple[str, str]] = [
      "SELECT DISTINCT sex FROM results WHERE sex IS NOT NULL AND sex NOT IN ('牡','牝','セン')"),
     ("scraped_days.n_races が 0〜15 の範囲外",
      "SELECT race_date, n_races FROM scraped_days WHERE n_races<0 OR n_races>15"),
+    # 中止は 1 日ずつしか起きていない。続いたら、結果が取れていないのに成功扱いになっている
+    # おそれがある。次に結果の入った開催日が来れば消える
+    ("直近 2 開催日が続けて 0 レース（結果を取れていない疑い）",
+     """SELECT a, b FROM (
+          SELECT MIN(race_date) a, MAX(race_date) b, COUNT(*) n, SUM(n_races) s
+          FROM (SELECT race_date, n_races FROM scraped_days ORDER BY race_date DESC LIMIT 2))
+        WHERE n=2 AND s=0"""),
 ]
 
 # (説明, 値を返す SQL, 異常と判定する条件)

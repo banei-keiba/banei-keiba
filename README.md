@@ -9,7 +9,7 @@
 
 ## データ公開方針
 
-**スクレイピングした生データをそのまま表示・配布しない。** 公開するのは集計値・派生指標・
+**収集した生データをそのまま表示・配布しない。** 公開するのは集計値・派生指標・
 分析結果のみで、個別レースの着順表やオッズ一覧は出さない。判断基準は「そのページを全部
 集めれば元のデータベースが復元できてしまうか」。詳細は
 [docs/architecture.md §3.4](docs/architecture.md)。
@@ -33,8 +33,8 @@ uv sync
 データは既定で `data/` 配下に置かれる（`BANEI_DATA_DIR` で変更可）。
 
 ```bash
-# レース結果を収集（keiba.go.jp）
-uv run banei scrape --start 2024-01 --end 2024-12
+# レース結果を取り込む（keiba.go.jp 公式の月次 CSV）
+uv run banei ingest --start 2024-01 --end 2024-12
 
 # 払戻金ベースの戦略バックテスト
 uv run banei backtest
@@ -43,8 +43,8 @@ uv run banei backtest
 uv run banei validate
 ```
 
-収集は 1 リクエスト/秒で、取得済みの開催日はスキップする。
-中断してもそのまま再実行すれば続きから取得できる。
+月次ファイルは公式の決まりで 1 日 1 回まで。その日に取ったファイルは `data/nar/` から使い回し、
+月と月の間は 12 秒空ける。取り込み済みの開催日はスキップするので、中断しても再実行すればよい。
 
 ## データ
 
@@ -80,10 +80,10 @@ gunzip data/banei.db.gz
 
 ## 自動収集
 
-`.github/workflows/daily.yml` が毎日 JST 02:00 に実行する。
+`.github/workflows/daily.yml` が毎日 JST 03:30 に実行する。
 
 ```
-バックアップから DB を復元 → scrape → validate → バックアップ
+バックアップから DB を復元 → ingest → validate → バックアップ
 ```
 
 検証を通ったデータだけが書き戻される。
@@ -100,5 +100,6 @@ uv run pytest
 
 ## 注意
 
-- スクレイピングは 1 リクエスト/秒を守り、User-Agent に本リポジトリの URL を含めている
+- 取得するのは公式のダウンロード機能の月次ファイルだけ（[説明書](https://www.keiba.go.jp/pdf/manual/data_pdf_manual.pdf)
+  の決まりに従う）。User-Agent に本リポジトリの URL を含めている
 - バックテストの結果は的中を保証するものではない
